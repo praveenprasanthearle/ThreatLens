@@ -1,0 +1,376 @@
+{
+  "safe.eml": {
+    "case_id": "INV-2026-000009",
+    "evidence_id": "EVD-91EF4EB8",
+    "sha256": "",
+    "threat_score": 0,
+    "severity": "SAFE",
+    "classification": "SAFE",
+    "confidence": 0.98,
+    "attack_types": [],
+    "summary": "Telemetry analysis completed. Verified legitimate authentication alignment with no active threat indicators (Risk Score: 0/100 \u2014 SAFE).",
+    "total_findings": 2,
+    "findings": [
+      {
+        "type": "AUTHENTICATION_FULL_PASS",
+        "severity": "SAFE",
+        "confidence": 0.98,
+        "source": null,
+        "score_impact": null,
+        "explanation": "All cryptographic and DNS email authentication mechanisms (SPF, DKIM, and DMARC) passed and are properly aligned with the sender domain."
+      },
+      {
+        "type": "DKIM_VALID_CONFIGURATION",
+        "severity": "SAFE",
+        "confidence": 0.95,
+        "source": null,
+        "score_impact": null,
+        "explanation": "DKIM signature verified successfully using a robust cryptographic algorithm and valid DNS public key alignment."
+      }
+    ],
+    "report_mitre_count": 0,
+    "report_remediation_count": 1
+  },
+  "sample_quishing.eml": {
+    "case_id": "INV-2026-000010",
+    "evidence_id": "EVD-0F3A2216",
+    "sha256": "",
+    "threat_score": 100,
+    "severity": "CRITICAL",
+    "classification": "PHISHING",
+    "confidence": 0.94,
+    "attack_types": [
+      "SPF Header Forgery",
+      "DMARC Alignment Failure",
+      "QR-Code Phishing (Quishing)",
+      "Weaponized QR Code Payload"
+    ],
+    "summary": "High-confidence phishing attack detected (Risk Score: 100/100 \u2014 CRITICAL). Key indicators: SPF Header Forgery, DMARC Alignment Failure, QR-Code Phishing (Quishing).",
+    "total_findings": 5,
+    "findings": [
+      {
+        "type": "SPF_AUTHENTICATION_FAILURE",
+        "severity": "HIGH",
+        "confidence": 0.95,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The originating mail server IP address was explicitly rejected by the sender domain's published SPF policy. This indicates that the message was sent from an unauthorized server attempting to impersonate the sender domain."
+      },
+      {
+        "type": "QUISHING_DETECTED",
+        "severity": "HIGH",
+        "confidence": 0.95,
+        "source": null,
+        "score_impact": null,
+        "explanation": "A QR code embedded in the email resolves to a URL associated with a suspicious destination ('https://microsoft.com.account-verification.xyz/login/mfa-verify'). Attackers use QR code phishing (Quishing) to evade email perimeter gateway URL scanners by moving the attack surface onto mobile devices."
+      },
+      {
+        "type": "DMARC_POLICY_FAILURE",
+        "severity": "HIGH",
+        "confidence": 0.93,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The email failed DMARC policy alignment between the RFC 5322 From domain and the SPF/DKIM authenticated domains, indicating an unauthenticated or spoofed sender address."
+      },
+      {
+        "type": "QR_SUSPICIOUS_DESTINATION",
+        "severity": "HIGH",
+        "confidence": 0.92,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The decoded QR destination points to infrastructure matching known threat indicators (Lookalike domain spoofing 'Microsoft', High-abuse TLD (.xyz), Credential authentication lure path). Do not scan or open this QR code."
+      },
+      {
+        "type": "DKIM_KEY_UNAVAILABLE",
+        "severity": "INFO",
+        "confidence": 0.8,
+        "source": null,
+        "score_impact": null,
+        "explanation": "DKIM signature information was unavailable. The originating domain did not provide cryptographic header signatures for transit validation."
+      }
+    ],
+    "report_mitre_count": 2,
+    "report_remediation_count": 3
+  },
+  "sample_macro_docm.eml": {
+    "case_id": "INV-2026-000011",
+    "evidence_id": "EVD-06EDE3FE",
+    "sha256": "",
+    "threat_score": 100,
+    "severity": "CRITICAL",
+    "classification": "MALWARE",
+    "confidence": 0.92,
+    "attack_types": [
+      "SPF Softfail Alignment",
+      "DMARC Alignment Failure",
+      "High-Pressure Urgency Lure",
+      "Business Email Compromise (BEC)",
+      "High-Risk Executable Attachment",
+      "Weaponized Office Macro Document"
+    ],
+    "summary": "High-confidence weaponized attachment / macro payload detected (Risk Score: 100/100 \u2014 CRITICAL). Threat components: SPF Softfail Alignment, DMARC Alignment Failure, High-Pressure Urgency Lure.",
+    "total_findings": 7,
+    "findings": [
+      {
+        "type": "SUSPICIOUS_ATTACHMENT",
+        "severity": "HIGH",
+        "confidence": 0.95,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The email carries an attachment with a high-risk executable or script extension (.docm). Legitimate enterprise communications rarely transport raw scripts or executables directly via email."
+      },
+      {
+        "type": "MACRO_ENABLED_DOCUMENT",
+        "severity": "HIGH",
+        "confidence": 0.94,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The attachment 'invoice_settlement.docm' is a macro-enabled Office document containing active VBA project streams or automatic execution routines. Macro-enabled documents are heavily weaponized by threat actors for initial access and malware delivery."
+      },
+      {
+        "type": "DMARC_POLICY_FAILURE",
+        "severity": "HIGH",
+        "confidence": 0.93,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The email failed DMARC policy alignment between the RFC 5322 From domain and the SPF/DKIM authenticated domains, indicating an unauthenticated or spoofed sender address."
+      },
+      {
+        "type": "FINANCIAL_WIRE_FRAUD_LURE",
+        "severity": "HIGH",
+        "confidence": 0.91,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The message contains instructions regarding funds transfer, banking settlements, or urgent invoices. This matches hallmarks of Business Email Compromise (BEC) and invoice redirection fraud."
+      },
+      {
+        "type": "ARTIFICIAL_URGENCY_LURE",
+        "severity": "MEDIUM",
+        "confidence": 0.86,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The message employs high-pressure temporal urgency. Attackers create artificial deadlines to induce panic and prevent victims from pausing to verify the authenticity of the request."
+      },
+      {
+        "type": "SPF_AUTHENTICATION_SOFTFAIL",
+        "severity": "MEDIUM",
+        "confidence": 0.85,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The sending IP is not recognized as an authorized sender under the domain's SPF record, resulting in a softfail verdict."
+      },
+      {
+        "type": "DKIM_KEY_UNAVAILABLE",
+        "severity": "INFO",
+        "confidence": 0.8,
+        "source": null,
+        "score_impact": null,
+        "explanation": "DKIM signature information was unavailable. The originating domain did not provide cryptographic header signatures for transit validation."
+      }
+    ],
+    "report_mitre_count": 4,
+    "report_remediation_count": 3
+  },
+  "sample_executive_impersonation.eml": {
+    "case_id": "INV-2026-000012",
+    "evidence_id": "EVD-FD53D482",
+    "sha256": "",
+    "threat_score": 100,
+    "severity": "CRITICAL",
+    "classification": "BEC",
+    "confidence": 0.91,
+    "attack_types": [
+      "Reply-To Redirection",
+      "High-Pressure Urgency Lure",
+      "Business Email Compromise (BEC)",
+      "Executive Impersonation & Secrecy",
+      "Display Name Impersonation",
+      "Executive Leadership Impersonation",
+      "BEC Payment / Wire Diversion",
+      "Authority Coercion & Secrecy"
+    ],
+    "summary": "High-confidence Business Email Compromise (BEC) wire fraud / executive impersonation detected (Risk Score: 100/100 \u2014 CRITICAL).",
+    "total_findings": 9,
+    "findings": [
+      {
+        "type": "POTENTIAL_BEC",
+        "severity": "CRITICAL",
+        "confidence": 0.95,
+        "source": null,
+        "score_impact": null,
+        "explanation": "High-risk Business Email Compromise (BEC) scenario identified. The combination of executive persona emulation, free webmail routing, and urgent wire instructions represents a targeted commercial fraud campaign."
+      },
+      {
+        "type": "FINANCIAL_PAYMENT_REQUEST",
+        "severity": "HIGH",
+        "confidence": 0.93,
+        "source": null,
+        "score_impact": null,
+        "explanation": "Potential Business Email Compromise (BEC) payment diversion detected. The email solicits bank detail modifications, wire transactions, or urgent invoice settlements under unverified sender conditions."
+      },
+      {
+        "type": "REPLY_TO_MISMATCH",
+        "severity": "HIGH",
+        "confidence": 0.92,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The email instructs replies to be sent to an entirely different domain ('proton.me') than the apparent sender ('gmail.com'). This is a common tactic in Business Email Compromise (BEC) and phishing to divert victim responses to attacker-controlled infrastructure."
+      },
+      {
+        "type": "EXECUTIVE_IMPERSONATION",
+        "severity": "HIGH",
+        "confidence": 0.92,
+        "source": null,
+        "score_impact": null,
+        "explanation": "Potential executive / leadership impersonation detected. The communication invokes executive authority or executive signature styles while utilizing an external or unaligned mail routing path."
+      },
+      {
+        "type": "FINANCIAL_WIRE_FRAUD_LURE",
+        "severity": "HIGH",
+        "confidence": 0.91,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The message contains instructions regarding funds transfer, banking settlements, or urgent invoices. This matches hallmarks of Business Email Compromise (BEC) and invoice redirection fraud."
+      },
+      {
+        "type": "DISPLAY_NAME_SPOOFING",
+        "severity": "HIGH",
+        "confidence": 0.91,
+        "source": null,
+        "score_impact": null,
+        "explanation": "Potential display name impersonation detected. The sender presents the display identity 'Sarah Jenkins (Chief Executive Officer)' while routing the message through a public webmail domain (gmail.com). Attackers frequently register free webmail accounts incorporating executive names to deceive employees."
+      },
+      {
+        "type": "SECRECY_PRESSURE_DETECTED",
+        "severity": "HIGH",
+        "confidence": 0.88,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The sender explicitly commands the recipient not to discuss the transaction with other team members or follow standard accounting channels."
+      },
+      {
+        "type": "AUTHORITY_PRESSURE_DETECTED",
+        "severity": "MEDIUM",
+        "confidence": 0.87,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The communication employs strict confidentiality demands and authority pressure, directing the recipient to bypass established internal verification procedures."
+      },
+      {
+        "type": "ARTIFICIAL_URGENCY_LURE",
+        "severity": "MEDIUM",
+        "confidence": 0.86,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The message employs high-pressure temporal urgency. Attackers create artificial deadlines to induce panic and prevent victims from pausing to verify the authenticity of the request."
+      }
+    ],
+    "report_mitre_count": 3,
+    "report_remediation_count": 2
+  },
+  "sample_lookalike_subdomain.eml": {
+    "case_id": "INV-2026-000013",
+    "evidence_id": "EVD-482BC139",
+    "sha256": "",
+    "threat_score": 100,
+    "severity": "CRITICAL",
+    "classification": "PHISHING",
+    "confidence": 0.91,
+    "attack_types": [
+      "SPF Header Forgery",
+      "DKIM Cryptographic Mismatch",
+      "DMARC Alignment Failure",
+      "Subdomain Brand Masquerade",
+      "High-Pressure Urgency Lure",
+      "High-Abuse TLD Infrastructure"
+    ],
+    "summary": "High-confidence phishing attack detected (Risk Score: 100/100 \u2014 CRITICAL). Key indicators: SPF Header Forgery, DKIM Cryptographic Mismatch, DMARC Alignment Failure.",
+    "total_findings": 6,
+    "findings": [
+      {
+        "type": "SPF_AUTHENTICATION_FAILURE",
+        "severity": "HIGH",
+        "confidence": 0.95,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The originating mail server IP address was explicitly rejected by the sender domain's published SPF policy. This indicates that the message was sent from an unauthorized server attempting to impersonate the sender domain."
+      },
+      {
+        "type": "SUBDOMAIN_BRAND_MASQUERADE",
+        "severity": "HIGH",
+        "confidence": 0.94,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The domain 'microsoft.com.auth-service.xyz' executes a subdomain masquerade attack. Attackers place trusted brand names (e.g. Microsoft) into the subdomains of an attacker-controlled root domain to mislead visual verification."
+      },
+      {
+        "type": "DMARC_POLICY_FAILURE",
+        "severity": "HIGH",
+        "confidence": 0.93,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The email failed DMARC policy alignment between the RFC 5322 From domain and the SPF/DKIM authenticated domains, indicating an unauthenticated or spoofed sender address."
+      },
+      {
+        "type": "DKIM_SIGNATURE_FAILURE",
+        "severity": "HIGH",
+        "confidence": 0.9,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The cryptographic DKIM signature failed verification, meaning the message body or headers may have been modified in transit, or the key signature is invalid."
+      },
+      {
+        "type": "ARTIFICIAL_URGENCY_LURE",
+        "severity": "MEDIUM",
+        "confidence": 0.86,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The message employs high-pressure temporal urgency. Attackers create artificial deadlines to induce panic and prevent victims from pausing to verify the authenticity of the request."
+      },
+      {
+        "type": "SUSPICIOUS_TLD",
+        "severity": "MEDIUM",
+        "confidence": 0.78,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The destination URL uses a high-abuse Top-Level Domain (.xyz) statistically correlated with high volume spam, temporary phishing hosting, and credential harvesting infrastructure."
+      }
+    ],
+    "report_mitre_count": 2,
+    "report_remediation_count": 2
+  },
+  "sample_weak_dkim.eml": {
+    "case_id": "INV-2026-000014",
+    "evidence_id": "EVD-12157710",
+    "sha256": "",
+    "threat_score": 30,
+    "severity": "LOW",
+    "classification": "LOW",
+    "confidence": 0.85,
+    "attack_types": [
+      "Weak / Deprecated DKIM Key"
+    ],
+    "summary": "High-confidence low-severity anomalies identified (Risk Score: 30/100 \u2014 LOW). No weaponized payload detected.",
+    "total_findings": 2,
+    "findings": [
+      {
+        "type": "AUTHENTICATION_FULL_PASS",
+        "severity": "SAFE",
+        "confidence": 0.98,
+        "source": null,
+        "score_impact": null,
+        "explanation": "All cryptographic and DNS email authentication mechanisms (SPF, DKIM, and DMARC) passed and are properly aligned with the sender domain."
+      },
+      {
+        "type": "DKIM_WEAK_KEY",
+        "severity": "MEDIUM",
+        "confidence": 0.85,
+        "source": null,
+        "score_impact": null,
+        "explanation": "The DKIM configuration uses a deprecated or cryptographically weak algorithm ('rsa-sha1'). RFC 8301 mandates phasing out RSA-SHA1 signatures due to collision vulnerabilities. This is an authentication hygiene issue."
+      }
+    ],
+    "report_mitre_count": 0,
+    "report_remediation_count": 1
+  }
+}

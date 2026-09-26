@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: threatlens_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: threatlens_db
+    volumes:
+      - threatlens_mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: threatlens_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PROJECT_NAME=ThreatLens - AI-Powered Email Threat Detection & Forensic Investigation Platform
+      - MONGODB_URL=mongodb://mongodb:27017
+      - MONGODB_DB_NAME=threatlens_db
+      - SECRET_KEY=threatlens_production_secret_key_change_me
+      - ENVIRONMENT=production
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  threatlens_mongodb_data:
