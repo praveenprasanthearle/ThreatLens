@@ -11,7 +11,7 @@ ThreatLens is designed with a decoupled architecture separating high-throughput 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                 Analyst SOC Workbench (Flutter)             │
-│  - Dark Glassmorphic Theme & High-Contrast Cyberpunk Tokens │
+│  - Light Premium Glassmorphic Theme (#F4F6F8, Gold Accents) │
 │  - Dashboard Metrics, fl_chart Visualizations & Timelines   │
 │  - Deep Case Forensics, Hop Chains & Evidence Inspect Dialog│
 │  - Instant Multi-Type Scanner & Threat Intel Matrix Lookup  │
@@ -38,13 +38,15 @@ ThreatLens is designed with a decoupled architecture separating high-throughput 
 ## Technology Stack
 
 - **Frontend**: Flutter 3.44+ / Dart 3.12+ (Desktop Windows, Web, and Mobile responsive layout)
+  - Theme: Light Premium Glassmorphism (`#F4F6F8` background, Deep Navy text `#0F172A`, Champagne/Gold accents `#B38F4D`)
   - State Management: `provider`
   - Charting & Visuals: `fl_chart`
   - Typography: `google_fonts` (Outfit / JetBrains Mono)
   - Security Tokens: `shared_preferences`
 - **Backend**: Python 3.12+ with FastAPI
-  - Data Validation: `pydantic` v2, `pydantic-settings`
-  - Cryptography & Auth: `python-jose` (HS256 JWT), `bcrypt`
+  - Data Validation: `pydantic` v2, `pydantic-settings`, strict RFC 5322 email validation
+  - Cryptography & Auth: `python-jose` (HS256 JWT), `bcrypt`, salted HMAC-SHA256 OTP engine
+  - Email Delivery: STARTTLS SMTP provider architecture with transparent dev console fallback
   - Database Driver: `motor`, `pymongo`, with `mongomock-motor` fallback
   - Testing: `pytest`, `pytest-asyncio`, `httpx`
 - **Deployment & Containers**: Docker, Docker Compose, Uvicorn ASGI server
@@ -116,14 +118,14 @@ $$\text{Threat Score} = \min\left(100, \, \text{Primary Anchor} + \sum_{i=1}^{n}
 ```powershell
 cd backend
 $env:PYTHONPATH="."
-& python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 API Documentation will be live at `http://127.0.0.1:8000/docs`.
 
 ### 2. Launch Flutter SOC Workbench
 ```powershell
 # For Web Server / Browser:
-flutter run -d web-server --web-port=5000 --web-hostname=127.0.0.1
+flutter run -d web-server --web-port=3000 --web-hostname=127.0.0.1
 # or Desktop Windows:
 flutter run -d windows
 ```
@@ -141,33 +143,35 @@ flutter run -d windows
 | `REFRESH_TOKEN_EXPIRE_DAYS` | Refresh token lifespan | `7` |
 | `MONGODB_URL` | MongoDB connection URI | `mongodb://localhost:27017` |
 | `MONGODB_DB_NAME` | MongoDB database identifier | `threatlens_db` |
-| `CORS_ORIGINS` | Permitted cross-origin endpoints | `["http://localhost:5000", "http://127.0.0.1:5000", ...]` |
+| `CORS_ORIGINS` | Permitted cross-origin endpoints | `["http://localhost:3000", "http://127.0.0.1:3000", ...]` |
+| `SMTP_HOST` | SMTP server host (leave empty for Dev Console) | `""` |
+| `SMTP_PORT` | SMTP port | `587` |
+| `SMTP_USERNAME` | SMTP username | `""` |
+| `SMTP_PASSWORD` | SMTP password | `""` |
+| `SMTP_FROM_EMAIL` | From address for OTP security codes | `security@threatlens.sec` |
+| `SMTP_TLS` | Enable STARTTLS | `true` |
+| `OTP_EXPIRY_SECONDS` | Lifetime of OTP security codes | `300` |
+| `OTP_RESEND_COOLDOWN_SECONDS` | Minimum wait time before resend | `60` |
+| `OTP_MAX_ATTEMPTS` | Maximum failed verification attempts before invalidation | `3` |
 
 ---
 
 ## Running Verification & QA Test Suites
 
-### Backend Unit & Integration Tests (37 tests)
+### Backend Unit & Integration Tests (42 tests)
 ```powershell
 $env:PYTHONPATH="backend"
 python -m pytest backend\tests -v
 ```
 
-### End-to-End Milestone Verification (12 stages)
-```powershell
-$env:PYTHONPATH="backend"
-python backend\tests\verify_all_milestones.py
-```
-
-### Synthetic Corpus E2E Pipeline Evaluation
-```powershell
-$env:PYTHONPATH="backend"
-python backend\tests\test_live_e2e_samples.py
-```
-
-### Flutter Widget & Design System Tests (7 tests)
+### Flutter Widget & Design System Tests (20 tests)
 ```powershell
 flutter test
+```
+
+### Static Analysis
+```powershell
+flutter analyze
 ```
 
 ---
