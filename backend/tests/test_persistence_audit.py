@@ -1,4 +1,5 @@
 import asyncio
+import pytest
 import httpx
 from app.core.database import get_database, connect_to_mongo, close_mongo_connection
 from app.repositories.investigation_repository import InvestigationRepository
@@ -93,6 +94,35 @@ async def test_database_persistence():
 
     print("\n>>> ALL DATABASE PERSISTENCE CHECKS PASSED SUCCESSFULLY! <<<")
     await close_mongo_connection()
+
+
+@pytest.mark.asyncio
+async def test_production_database_guard(monkeypatch):
+    from app.core.config import settings
+    from app.core.database import db_manager, connect_to_mongo, get_database
+
+    original_db = db_manager.db
+    original_client = db_manager.client
+
+    try:
+        db_manager.db = None
+        db_manager.client = None
+        monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+        monkeypatch.setattr(settings, "MONGODB_URL", "mongodb://127.0.0.1:59999")
+
+        with pytest.raises(ConnectionError) as exc_info:
+            await connect_to_mongo()
+        assert "Production MongoDB connection failed" in str(exc_info.value)
+
+        # Test get_database guard in production
+        db_manager.db = None
+        with pytest.raises(RuntimeError) as r_info:
+            get_database()
+        assert "Database connection is uninitialized" in str(r_info.value)
+    finally:
+        db_manager.db = original_db
+        db_manager.client = original_client
+
 
 if __name__ == "__main__":
     asyncio.run(test_database_persistence())

@@ -26,6 +26,15 @@ async def connect_to_mongo():
         db_manager.is_mock = False
         logger.info(f"Successfully connected to live MongoDB database '{settings.MONGODB_DB_NAME}'")
     except Exception as e:
+        if settings.ENVIRONMENT == "production":
+            logger.critical(
+                f"FATAL: Production mode active and live MongoDB is unreachable at {settings.MONGODB_URL}. "
+                f"In-memory mock fallback is strictly forbidden in production to prevent silent data loss. Error: {e}"
+            )
+            raise ConnectionError(
+                f"Production MongoDB connection failed at {settings.MONGODB_URL}. "
+                f"Ensure MONGODB_URL is configured and the database cluster is reachable. Details: {e}"
+            )
         logger.warning(
             f"Live MongoDB instance not available at {settings.MONGODB_URL} ({e}). "
             f"Activating high-performance in-memory MongoDB engine for seamless development/testing."
@@ -71,7 +80,11 @@ async def close_mongo_connection():
 
 def get_database() -> AsyncIOMotorDatabase:
     if db_manager.db is None:
-        # Gracefully auto-initialize mock client if not yet connected
+        if settings.ENVIRONMENT == "production":
+            raise RuntimeError(
+                "Database connection is uninitialized. Verify MongoDB service is running and connected."
+            )
+        # Gracefully auto-initialize mock client if not yet connected in dev/test
         from mongomock_motor import AsyncMongoMockClient
         mock_client = AsyncMongoMockClient()
         db_manager.client = mock_client

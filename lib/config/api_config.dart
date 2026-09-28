@@ -2,8 +2,15 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiConfig {
-  /// Base API URL dynamically resolving based on target platform
+  /// Configurable production/staging API base URL passed via:
+  /// `--dart-define=API_BASE_URL=https://api.yourdomain.com`
+  static const String _configuredBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+
+  /// Base API URL dynamically resolving based on configuration and target platform
   static String get baseUrl {
+    if (_configuredBaseUrl.isNotEmpty) {
+      return _configuredBaseUrl;
+    }
     if (kIsWeb) {
       return 'http://127.0.0.1:8000';
     }

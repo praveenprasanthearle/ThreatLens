@@ -22,6 +22,7 @@ import 'package:threatlens/widgets/profile_details_dialog.dart';
 import 'package:threatlens/utils/validators.dart';
 import 'package:threatlens/services/storage_service.dart';
 import 'package:threatlens/widgets/security_alerts_dialog.dart';
+import 'package:threatlens/config/api_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -413,6 +414,14 @@ void main() {
     expect(find.text('DMARC Strict Enforcement Active'), findsOneWidget);
     expect(find.text('View All Cases'), findsOneWidget);
     expect(find.text('Acknowledge'), findsOneWidget);
+  });
+
+  group('ApiConfig Tests', () {
+    test('ApiConfig.baseUrl resolves to non-empty endpoint URL', () {
+      final baseUrl = ApiConfig.baseUrl;
+      expect(baseUrl.isNotEmpty, true);
+      expect(baseUrl.startsWith('http'), true);
+    });
   });
 }
 

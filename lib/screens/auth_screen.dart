@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -612,11 +613,12 @@ class _AuthScreenState extends State<AuthScreen> {
 
     // Step 2: Enter OTP
     final report = authProvider.otpDeliveryReport;
-    final isSimulated = report?['delivery_provider'] == 'dev_console' ||
+    final isSimulated = !kReleaseMode && (
+        report?['delivery_provider'] == 'dev_console' ||
         report?['delivery_status'] == 'simulated' ||
         report?['dev_code'] != null ||
-        report?['debug_otp'] != null;
-    final debugOtp = (report?['dev_code'] ?? report?['debug_otp']) as String?;
+        report?['debug_otp'] != null);
+    final debugOtp = isSimulated ? ((report?['dev_code'] ?? report?['debug_otp']) as String?) : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
